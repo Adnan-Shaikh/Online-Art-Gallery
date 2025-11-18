@@ -51,4 +51,25 @@ router.post('/', upload.single('image'), async (req, res) => {
   }
 });
 
+const fs = require('fs');
+
+// DELETE all artworks and their images
+router.delete('/all', async (req, res) => {
+  try {
+    const arts = await Art.find();
+    // Delete each image file from uploads
+    arts.forEach(art => {
+      const filePath = 'uploads/' + art.imageUrl.split('/uploads/')[1];
+      if (fs.existsSync(filePath)) {
+        fs.unlinkSync(filePath);
+      }
+    });
+    // Remove all records from DB
+    await Art.deleteMany({});
+    res.json({ message: 'All artworks and image files deleted.' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
 module.exports = router;
